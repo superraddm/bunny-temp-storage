@@ -195,6 +195,14 @@ def upload_to_bunny():
     parsed_link = urlparse(link)
     filename = op.basename(parsed_link.path)
     filename = unquote(filename).strip()
+    # ✅ Normalize: lowercase + ASCII-safe
+    filename = (
+        filename.encode("ascii", "ignore").decode()
+        .replace("–", "-")
+        .replace("—", "-")
+        .lower()
+    )
+    
     print(f"📦 Normalized filename: {filename}", flush=True)
 
     thread = threading.Thread(target=upload_file_to_bunny, args=(link, filename), daemon=True)
